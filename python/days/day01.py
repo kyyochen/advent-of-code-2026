@@ -56,7 +56,7 @@ Analyze your list of IDs. What do you get if you multiply together the three IDs
 
 def part1(data: str):
     input = Counter(map(int, data.split()))
-    x, y, z = input.most_common(3)
+    x, y, z = heapq.nlargest(3, input.items(), key=lambda x: x[1])
     return x[0] * y[0] * z[0]
 
 
