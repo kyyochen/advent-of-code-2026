@@ -1,0 +1,2 @@
+# Add any libraries you want for solutions here, then:
+#   .venv\Scripts\pip install -r python/requirements.txt

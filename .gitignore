@@ -1,0 +1,30 @@
+# Puzzle inputs are personal and must not be redistributed
+inputs/*
+!inputs/.gitkeep
+
+# Session cookie for downloading inputs
+.aoc_session
+.env
+
+# Rust
+rust/target/
+
+# C++
+cpp/build/
+*.exe
+*.obj
+*.pdb
+*.ilk
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors / OS
+.vs/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
