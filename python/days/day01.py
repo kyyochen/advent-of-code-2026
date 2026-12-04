@@ -1,9 +1,11 @@
-import sys, heapq
-from pathlib import Path
+import heapq
+import sys
 from collections import Counter
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from aoc import read_input, run  # noqa: E402
+from aoc import read_input, run
+
 """
 --- Day 1: Dusty Shed ---
 
