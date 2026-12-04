@@ -1,4 +1,5 @@
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -83,7 +84,28 @@ The program roygbvroygbvroygbv could be rearranged for a total distance of 103.
 Use the Elves' trick to rearrange the instructions in the program. Starting at a red waypoint, what distance would the rearranged program cause the robot to travel?
 """
 def part2(data: str):
-    return 0
+    # first get all red, then get all violet, then get all blue, in reverse order
+    # count occurrences 
+    cnt = defaultdict(int)
+    for char in data:
+        cnt[char] = 1 + cnt[char]
+    # can also use math
+    # first, all red gets +6
+    # from there, first violet gets +5 then rest get + 6
+    # from there first green gets +5 and rest +6
+    # we can just return math formula, (num_red + num_purple - 1 + num_blue - 1 + num_green - 1 + num_yellow - 1 + num_orange - 1) * 6 + 5 * 5 -6 or something
+    optimal_path = []
+    optimal_path.append(['r'] * cnt['r'])
+    optimal_path.append(['v'] * cnt['v'])
+    optimal_path.append(['b'] * cnt['b'])
+    optimal_path.append(['g'] * cnt['g'])
+    optimal_path.append(['y'] * cnt['y'])
+    optimal_path.append(['o'] * cnt['o'])
+    for i in range(len(optimal_path)):
+        optimal_path[i] = ''.join(optimal_path[i])
+    optimal_path = ''.join(optimal_path)
+    print(optimal_path)
+    return part1(optimal_path)
 
 
 if __name__ == "__main__":
