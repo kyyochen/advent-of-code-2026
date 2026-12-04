@@ -45,17 +45,27 @@ A robot with program vbgyor would travel a total distance of 30.
 A robot with program vvvvvv would travel a total distance of 35.
 However, the robot's actual program is much longer. Starting at a red waypoint, what distance would the program cause the robot to travel?
 """
+
 def part1(data: str):
     distance = 0
-    waypoint = 'roygbv'
     curr_location = 0
-    for char in data:
-        curr_location = (1 + curr_location) % len(waypoint)
-        distance_until_next_stop = 1
-        while waypoint[curr_location] != char:
-            curr_location = (curr_location + 1) % len(waypoint)
-            distance_until_next_stop += 1
-        distance += distance_until_next_stop
+    waypoint = 'roygbv'
+    
+
+    # helper to move along the rainbow path
+    def move_forward() -> None:
+        nonlocal curr_location
+        curr_location = (curr_location + 1) % len(waypoint)
+    
+    for next_destination in data:
+        # move forward to see where next destination is
+        move_forward()
+        distance_traveled = 1
+
+        while waypoint[curr_location] != next_destination:
+            move_forward()
+            distance_traveled += 1
+        distance += distance_traveled
     return distance
 
 """
@@ -83,29 +93,38 @@ The program groovyyoyo could be rearranged for a total distance of 55.
 The program roygbvroygbvroygbv could be rearranged for a total distance of 103.
 Use the Elves' trick to rearrange the instructions in the program. Starting at a red waypoint, what distance would the rearranged program cause the robot to travel?
 """
-def part2(data: str):
-    # first get all red, then get all violet, then get all blue, in reverse order
-    # count occurrences 
-    cnt = defaultdict(int)
+def create_freq_dict(data: str) -> dict:
+    freq_dict = defaultdict(int)
     for char in data:
-        cnt[char] = 1 + cnt[char]
-    # can also use math
-    # first, all red gets +6
-    # from there, first violet gets +5 then rest get + 6
-    # from there first green gets +5 and rest +6
-    # we can just return math formula, (num_red + num_purple - 1 + num_blue - 1 + num_green - 1 + num_yellow - 1 + num_orange - 1) * 6 + 5 * 5 -6 or something
-    optimal_path = []
-    optimal_path.append(['r'] * cnt['r'])
-    optimal_path.append(['v'] * cnt['v'])
-    optimal_path.append(['b'] * cnt['b'])
-    optimal_path.append(['g'] * cnt['g'])
-    optimal_path.append(['y'] * cnt['y'])
-    optimal_path.append(['o'] * cnt['o'])
-    for i in range(len(optimal_path)):
-        optimal_path[i] = ''.join(optimal_path[i])
-    optimal_path = ''.join(optimal_path)
-    print(optimal_path)
-    return part1(optimal_path)
+        freq_dict[char] = 1 + freq_dict[char]
+    return freq_dict
+
+def populate_path_array(freq_dict: dict) -> list[list[str]]:
+    # get all the characters in proper order
+    # we know we start from r so all r will be 6, maximize by visiting them first
+    # after this next furthest is v, and all v from here will be 6 so visit
+    # from v next furthest is b, continue in reverse order
+    path = []
+    path.append(['r'] * freq_dict['r'])
+    path.append(['v'] * freq_dict['v'])
+    path.append(['b'] * freq_dict['b'])
+    path.append(['g'] * freq_dict['g'])
+    path.append(['y'] * freq_dict['y'])
+    path.append(['o'] * freq_dict['o'])
+
+    return path
+
+def convert_path_list_to_string(path: list[list[str]]) -> str:
+    # concatenate list and return string
+    n = len(path)
+    temp = []
+    for i in range(n):
+        temp += path[i]
+    return ''.join(temp)
+
+def part2(data: str):
+    # lol
+    return part1(convert_path_list_to_string(populate_path_array(create_freq_dict(data))))
 
 
 if __name__ == "__main__":
