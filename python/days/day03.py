@@ -194,51 +194,31 @@ This map contains 196 squares:
 Analyze your map again. Allowing for rotated squares, how many squares does the map contain?
 """
 
-# do not think I actually need this lol 
-# def valid_square(p1: tuple, p2: tuple, p3: tuple, p4: tuple) -> bool:
-#     # for a square, get distance from all points to each other, mark it down
-
-#     arr = []
-#     arr.append(add_two_points(p1, p2))
-#     arr.append(add_two_points(p1, p3))
-#     arr.append(add_two_points(p1, p4))
-#     arr.append(add_two_points(p2, p3))
-#     arr.append(add_two_points(p2, p4))
-#     arr.append(add_two_points(p3, p4))
-#     arr.sort()
-
-#     return arr[0] == arr[1] == arr[2] == arr[3] and arr[0] != 0
-
-# def add_two_points(p1: tuple, p2: tuple) -> float:
-#     x1, y1 = p1[0], p1[1]
-#     x2, y2 = p2[0], p2[1]
-
-#     return sqrt(abs(x2 - x1) ** 2 + abs(y2 - y1) ** 2)
-
-def get_rotated_square_count_helper(r: int, c: int, grid: list[list[str]]) -> int:
-    rows = len(grid)
-    cols = len(grid[0])
-    rotated_square_count = 0
-    def valid(r: int, c: int) -> bool:
-        return 0 <= r < rows and 0 <= c < cols and grid[r][c] == '#'
-    
-    # we start at (r, c), we want to scan for the next most point, which could be anywhere below/right of us
-    for row in range(r, rows):
-        for col in range(c, cols):
-            if (row, col) == (r, c):
-                continue
-
-            # if we are here then we have candidate, check to see if we have valid square
-            if grid[row][col] == '#':
-                dr, dc = row - r, col - c
-                # swap dr and dc to get the other two things
-                if valid(row + dc, col - dr) and valid(r + dc, c - dr):
-                    rotated_square_count += 1
-
-
-    return rotated_square_count
-
 def part2(data: str):
+    def get_rotated_square_count_helper(r: int, c: int, grid: list[list[str]]) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
+        rotated_square_count = 0
+        def valid(r: int, c: int) -> bool:
+            return 0 <= r < rows and 0 <= c < cols and grid[r][c] == '#'
+        
+        # we start at (r, c), we want to scan for the next most point, which could be anywhere below/right of us
+        for row in range(r, rows):
+            for col in range(c, cols):
+                if (row, col) == (r, c):
+                    continue
+
+                # if we are here then we have candidate, check to see if we have valid square
+                if grid[row][col] == '#':
+                    dr, dc = row - r, col - c
+
+                    # swap dr and dc to get the other two things
+                    if valid(row + dc, col - dr) and valid(r + dc, c - dr) and (r + dc, c - dr) not in visited_left_corners:
+                        rotated_square_count += 1
+
+
+        return rotated_square_count
+    visited_left_corners = set()
     grid = create_grid(data)
     rows = len(grid)
     cols = len(grid)
@@ -248,6 +228,7 @@ def part2(data: str):
         for c in range(cols):
             if grid[r][c] == '#':
                 rotated_square_count += get_rotated_square_count_helper(r, c, grid)
+                visited_left_corners.add((r, c))
 
     return rotated_square_count
 
